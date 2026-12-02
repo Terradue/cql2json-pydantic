@@ -23,6 +23,10 @@ limitations under the License.
 
 Pydantic v2 models for building CQL2 JSON filters.
 
+> [!IMPORTANT]
+> Starting with version 0.3.0, Python 3.10 support has been removed because it has
+> reached end of life (EOL). Python 3.15 is now supported.
+
 ## Quick start
 
 ```console
