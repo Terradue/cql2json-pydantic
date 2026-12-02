@@ -23,7 +23,56 @@ and print the JSON shown immediately after it. Import models from
 The models construct and serialize CQL2 JSON expressions. A service that supports
 the operators and properties in your filter evaluates them.
 
-## Choose a serialization method
+## Compose a filter with the fluent API
+
+!!! Fluent APIs are available since v.0.3.0
+
+Start with `prop(name)` to reference a queryable. Use a plain string for a string
+literal, or pass another `prop(...)` to compare two queryables. Boolean methods
+accept both fluent filters and compatible Pydantic models.
+
+```python
+import json
+
+import cql2json_pydantic as cql
+
+area = cql.BboxLiteral(bbox=[4.7, 52.3, 5.1, 52.5])
+period = cql.interval("2026-11-01T00:00:00Z", "..")
+
+filter_body = (
+    cql.prop("collection")
+    .in_(["sentinel-2-l2a", "landsat-c2-l2"])
+    .and_(
+        cql.prop("eo:cloud_cover").lt(20),
+        cql.prop("geometry").s_intersects(area),
+        cql.prop("datetime").t_intersects(period),
+    )
+    .build()
+)
+print(json.dumps(filter_body, indent=2))
+```
+
+`.build()` returns a `dict[str, object]` with JSON-compatible values and omits
+optional fields set to `None`. Pass it directly to an HTTP client’s `json=`
+parameter. Arguments are validated as each expression is composed. A fluent filter can be
+extended in multiple directions, and each call creates a new expression.
+Treat models shared between expressions as read-only when composing filters.
+
+| Operation | Fluent methods |
+| --- | --- |
+| Comparisons | `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `between`, `in_`, `like`, `is_null` |
+| Boolean composition | `and_`, `or_`, `not_` |
+| Text modifiers | `casei`, `accenti` |
+| Spatial and temporal predicates | `s_intersects`, `t_intersects`, `spatial(op, rhs)`, `temporal(op, rhs)` |
+| Array predicates and arithmetic | `array(op, rhs)`, `arithmetic(op, rhs)` |
+
+Pass the corresponding operator enum to `spatial`, `temporal`, `array`, or
+`arithmetic`. Use `cql.function(name, *args)` to start from a function call.
+To start with an existing model as the left operand, use `Operand(model)`
+from `cql2json_pydantic.fluent`. Use array literals as operands inside expressions
+such as array predicates. `.build()` requires a JSON object at the root.
+
+## Serialize directly constructed models
 
 - `query.model_dump_json(exclude_none=True)` returns a compact JSON **string**.
 - `query.model_dump_json(indent=2, exclude_none=True)` returns a formatted JSON

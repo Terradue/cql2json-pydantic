@@ -15,6 +15,7 @@
 """Pydantic v2 models for building CQL2 JSON filters."""
 
 from cql2json_pydantic.__about__ import __version__
+from cql2json_pydantic.fluent import function, interval, prop
 from cql2json_pydantic.models import (
     Accenti,
     AndOrExpression,
@@ -112,4 +113,7 @@ __all__ = [
     "TimestampInstant",
     "TimestampString",
     "__version__",
+    "function",
+    "interval",
+    "prop",
 ]

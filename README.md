@@ -48,6 +48,24 @@ Output:
 Use `model_dump_json(indent=2, exclude_none=True)` for formatted JSON, or
 `model_dump(mode="json", exclude_none=True)` for a JSON-compatible Python dictionary.
 
+> [!NOTE]
+> Fluent APIs are available since v0.3.0.
+
+Use the fluent API to compose filters with property references, comparisons, and
+Boolean operators. Call `.build()` to get a dictionary ready for an HTTP client’s
+`json=` parameter.
+
+```python
+from cql2json_pydantic import prop
+
+filter_body = (
+    prop("collection")
+    .eq("sentinel-2-l2a")
+    .and_(prop("eo:cloud_cover").lt(20))
+    .build()
+)
+```
+
 See [more filter examples and their JSON output](docs/how-to/build-filter.md).
 
 GeoJSON models accept coordinates directly as lists or tuples:
